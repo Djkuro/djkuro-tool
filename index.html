@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="vi">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Djkuro Tool — Bộ công cụ tự động hóa AutoCAD (QLL, INL, LTB &amp; DTL)</title>
+		<meta name="description" content="Djkuro Tool — Giới thiệu bộ công cụ tự động hóa bản vẽ AutoCAD: QLL, INL, LTB &amp; DTL giúp quản lý Layout, in gộp PDF và biên tập hồ sơ nhanh chóng." />
+		<meta name="theme-color" content="#0284C7" />
+		<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230EA5E9'/%3E%3Cstop offset='100%25' stop-color='%230369A1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Segoe UI,Arial,sans-serif' font-size='26' font-weight='800' fill='%23ffffff'%3EDQ%3C/text%3E%3C/svg%3E" />
+
+		<!-- Thẻ xem trước khi chia sẻ link -->
+		<meta property="og:type" content="website" />
+		<meta property="og:locale" content="vi_VN" />
+		<meta property="og:site_name" content="Djkuro Tool" />
+		<meta property="og:title" content="Djkuro Tool — Bộ công cụ tự động hóa AutoCAD (QLL, INL, LTB &amp; DTL)" />
+		<meta property="og:description" content="Bộ công cụ tự động hóa bản vẽ AutoCAD (QLL, INL, LTB &amp; DTL) — tiết kiệm thời gian quản lý Layout, in gộp PDF và biên tập hồ sơ." />
+		<meta property="og:url" content="https://djkuro.github.io/djkuro-tool/" />
+		<meta property="og:image" content="https://djkuro.github.io/djkuro-tool/DQuyetLogo256.png" />
+		<meta name="twitter:card" content="summary" />
+		<meta name="twitter:title" content="Djkuro Tool — Bộ công cụ tự động hóa AutoCAD (QLL, INL, LTB &amp; DTL)" />
+		<meta name="twitter:description" content="Bộ công cụ tự động hóa bản vẽ AutoCAD (QLL, INL, LTB &amp; DTL) — tiết kiệm thời gian quản lý Layout, in gộp PDF và biên tập hồ sơ." />
+		<meta name="twitter:image" content="https://djkuro.github.io/djkuro-tool/DQuyetLogo256.png" />
+		<style>
+			:root{
+			--xanh:#0EA5E9;
+			--xanhdam:#0284C7;
+			--xanhsau:#0369A1;
+			--nen:#ffffff;
+			--mo:#f0f8ff;
+			--mo2:#f8fbff;
+			--vien:#cfe7fc;
+			--chu:#0f2733;
+			--nhat:#557082;
+			--shadow-sm:0 2px 10px rgba(2,132,199,.06);
+			--shadow-md:0 8px 28px rgba(2,132,199,.12);
+			}
+			*{ box-sizing:border-box; }
+			body{
+			margin:0;
+			font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+			color:var(--chu);
+			background:linear-gradient(180deg,#e6f3fd 0%,#f4f9fe 45%,#eef6fc 100%);
+			line-height:1.65;
+			}
+			.trum{
+			max-width:980px;
+			margin:24px auto;
+			background:var(--nen);
+			border-radius:18px;
+			overflow:hidden;
+			box-shadow:var(--shadow-md);
+			border:1px solid var(--vien);
+			min-height:calc(100vh - 48px);
+			display:flex;
+			flex-direction:column;
+			}
+
+			/* Header */
+			header{
+			background:linear-gradient(125deg,var(--xanh) 0%,var(--xanhdam) 55%,var(--xanhsau) 100%);
+			color:#fff;
+			padding:36px 44px 30px;
+			position:relative;
+			overflow:hidden;
+			}
+			header::after{
+			content:"";
+			position:absolute;
+			right:-60px;
+			top:-60px;
+			width:240px;
+			height:240px;
+			border-radius:50%;
+			background:rgba(255,255,255,.08);
+			pointer-events:none;
+			}
+			header .ten{
+			font-size:38px;
+			font-weight:800;
+			letter-spacing:.4px;
+			margin:0;
+			color:#fff;
+			position:relative;
+			z-index:1;
+			}
+			header .mota{
+			font-size:16.5px;
+			opacity:.96;
+			margin:8px 0 0;
+			color:#fff;
+			position:relative;
+			z-index:1;
+			}
+			header .nen-ho{
+			display:inline-flex;
+			align-items:center;
+			gap:6px;
+			margin-top:16px;
+			background:rgba(255,255,255,.16);
+			backdrop-filter:blur(4px);
+			border:1px solid rgba(255,255,255,.32);
+			padding:6px 15px;
+			border-radius:999px;
+			font-size:13px;
+			font-weight:600;
+			position:relative;
+			z-index:1;
+			}
+
+			/* Thanh chuyển tab */
+			.nav-tabs{
+			display:flex;
+			gap:12px;
+			padding:16px 44px;
+			background:var(--mo);
+			border-bottom:1.5px solid var(--vien);
+			flex-wrap:wrap;
+			}
+			.tab-btn{
+			appearance:none;
+			border:1.5px solid var(--vien);
+			background:#fff;
+			color:var(--chu);
+			font-family:inherit;
+			font-size:15px;
+			font-weight:700;
+			padding:10px 20px;
+			border-radius:12px;
+			cursor:pointer;
+			transition:all .18s ease;
+			display:inline-flex;
+			align-items:center;
+			gap:9px;
+			box-shadow:var(--shadow-sm);
+			}
+			.tab-btn:hover{
+			border-color:var(--xanh);
+			color:var(--xanhdam);
+			transform:translateY(-1px);
+			}
+			.tab-btn.active{
+			background:linear-gradient(135deg,var(--xanh),var(--xanhdam));
+			color:#fff;
+			border-color:var(--xanhdam);
+			box-shadow:0 6px 16px rgba(2,132,199,.25);
+			}
+			.tab-btn .badge{
+			font-family:Consolas,"Courier New",monospace;
+			font-size:12.5px;
+			font-weight:800;
+			padding:2px 8px;
+			border-radius:6px;
+			background:var(--mo);
+			color:var(--xanhdam);
+			}
+			.tab-btn.active .badge{
+			background:rgba(255,255,255,.22);
+			color:#fff;
+			}
+
+			.tab-panel{ display:none; animation:fadeIn .22s ease; }
+			.tab-panel.active{ display:block; }
+			@keyframes fadeIn{ from{ opacity:0; transform:translateY(4px); } to{ opacity:1; transform:translateY(0); } }
+
+			main{ padding:34px 44px 48px; flex:1; }
+			h2{
+			font-size:21.5px;
+			color:var(--xanhdam);
+			border-bottom:2px solid var(--vien);
+			padding-bottom:8px;
+			margin:32px 0 16px;
+			}
+			h2:first-child{ margin-top:0; }
+
+			p{
+			margin:0 0 14px;
+			color:var(--chu);
+			}
+			ul{
+			margin:10px 0 18px;
+			padding-left:22px;
+			}
+			ul li{
+			margin-bottom:9px;
+			padding-left:4px;
+			}
+			ul li::marker{
+			color:var(--xanhdam);
+			font-weight:700;
+			}
+
+			table{
+			width:100%;
+			border-collapse:collapse;
+			margin-top:8px;
+			font-size:15px;
+			border-radius:10px;
+			overflow:hidden;
+			border:1px solid var(--vien);
+			box-shadow:var(--shadow-sm);
+			}
+			th,td{
+			text-align:left;
+			padding:12px 15px;
+			border-bottom:1px solid var(--vien);
+			vertical-align:top;
+			}
+			th{
+			background:var(--mo);
+			color:var(--xanhdam);
+			font-weight:700;
+			font-size:13.5px;
+			letter-spacing:.3px;
+			text-transform:uppercase;
+			}
+			tr:last-child td{ border-bottom:0; }
+			tr:hover td{ background:var(--mo2); }
+			td.ma{
+			font-family:Consolas,"Courier New",monospace;
+			font-weight:700;
+			color:var(--xanhdam);
+			white-space:nowrap;
+			}
+
+			.lenh{
+			display:inline-block;
+			background:var(--xanhdam);
+			color:#fff;
+			font-family:Consolas,"Courier New",monospace;
+			font-weight:700;
+			padding:2px 11px;
+			border-radius:6px;
+			font-size:14.5px;
+			}
+			.meo{
+			background:var(--mo);
+			border-left:4px solid var(--xanh);
+			padding:13px 18px;
+			border-radius:0 10px 10px 0;
+			margin:18px 0;
+			}
+
+			/* Khung liên hệ nhận tool */
+			.cta-box{
+			margin-top:24px;
+			padding:18px 22px;
+			background:linear-gradient(145deg,#f7fbff 0%,#ecf6fe 100%);
+			border:1px solid var(--vien);
+			border-radius:12px;
+			display:flex;
+			align-items:center;
+			justify-content:space-between;
+			gap:16px;
+			flex-wrap:wrap;
+			}
+			.cta-box p{
+			margin:0;
+			font-size:14.5px;
+			color:var(--chu);
+			flex:1;
+			min-width:220px;
+			}
+			.cta-btn{
+			appearance:none;
+			border:0;
+			background:linear-gradient(135deg,var(--xanh),var(--xanhdam));
+			color:#fff;
+			font-family:inherit;
+			font-size:14px;
+			font-weight:700;
+			padding:10px 18px;
+			border-radius:10px;
+			cursor:pointer;
+			text-decoration:none;
+			box-shadow:0 4px 12px rgba(2,132,199,.22);
+			transition:transform .15s ease, box-shadow .15s ease;
+			white-space:nowrap;
+			}
+			.cta-btn:hover{
+			transform:translateY(-1px);
+			box-shadow:0 6px 16px rgba(2,132,199,.3);
+			}
+
+			/* Khung giới thiệu người làm tool */
+			.author-card{
+			display:flex;
+			gap:28px;
+			align-items:center;
+			background:linear-gradient(145deg,#f7fbff 0%,#ecf6fe 100%);
+			border:1px solid var(--vien);
+			border-radius:16px;
+			padding:26px 30px;
+			margin-bottom:28px;
+			box-shadow:var(--shadow-sm);
+			flex-wrap:wrap;
+			}
+			.author-photo-wrap{
+			width:176px;
+			height:176px;
+			border-radius:14px;
+			overflow:hidden;
+			border:2.5px solid #fff;
+			box-shadow:0 6px 18px rgba(2,132,199,.18);
+			background:#fff;
+			flex-shrink:0;
+			display:flex;
+			align-items:center;
+			justify-content:center;
+			}
+			.author-photo{
+			width:100%;
+			height:100%;
+			object-fit:cover;
+			display:block;
+			}
+			.author-info{
+			flex:1;
+			min-width:260px;
+			}
+			.author-sub{
+			margin:0 0 12px;
+			color:var(--nhat);
+			font-size:15px;
+			}
+
+			.profile-box{
+			background:#fff;
+			border:1px solid var(--vien);
+			border-radius:12px;
+			padding:4px 20px;
+			}
+			.profile-row{
+			display:flex;
+			align-items:baseline;
+			gap:14px;
+			padding:9px 0;
+			border-bottom:1px dashed var(--vien);
+			}
+			.profile-row:last-child{
+			border-bottom:0;
+			}
+			.profile-key{
+			min-width:96px;
+			font-size:12px;
+			font-weight:800;
+			letter-spacing:.7px;
+			text-transform:uppercase;
+			color:var(--xanhdam);
+			font-family:Consolas,"Segoe UI",sans-serif;
+			}
+			.profile-val{
+			font-size:15px;
+			font-weight:700;
+			color:var(--chu);
+			font-family:Consolas,"Segoe UI",sans-serif;
+			word-break:break-word;
+			}
+			.profile-val a{
+			color:var(--xanhdam);
+			text-decoration:none;
+			}
+			.profile-val a:hover{
+			text-decoration:underline;
+			}
+
+			footer{
+			padding:20px 44px 26px;
+			color:var(--nhat);
+			font-size:13px;
+			line-height:1.65;
+			border-top:1px solid var(--vien);
+			background:var(--mo2);
+			}
+
+			@media (max-width:640px){
+			body{ background:#fff; }
+			.trum{ margin:0; border-radius:0; border:0; min-height:100vh; }
+			header, .nav-tabs, main, footer{ padding-left:20px; padding-right:20px; }
+			header .ten{ font-size:30px; }
+			.author-card{ padding:18px; gap:18px; }
+			.author-photo-wrap{ width:100%; max-width:220px; height:220px; margin:0 auto; }
+			.profile-row{ flex-direction:column; gap:3px; }
+			.profile-key{ min-width:0; }
+			.cta-box{ flex-direction:column; align-items:flex-start; }
+			table{ display:block; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+			}
+		</style>
+	</head>
+	<body>
+		<div class="trum">
+			<header>
+				<p class="ten" id="hdr-title">Djkuro Tool</p>
+				<p class="mota" id="hdr-desc">Bộ công cụ tự động hóa bản vẽ AutoCAD</p>
+				<span class="nen-ho" id="hdr-env">AutoCAD 2018–2027 · Bộ tiện ích tự động hóa · DinhQuyet Tool</span>
+			</header>
+
+			<nav class="nav-tabs" aria-label="Chọn công cụ">
+				<button type="button" class="tab-btn active" data-tab="info"
+				  data-title="Djkuro Tool"
+				  data-desc="Bộ công cụ tự động hóa bản vẽ AutoCAD"
+				  data-env="AutoCAD 2018–2027 · Bộ tiện ích tự động hóa · DinhQuyet Tool">
+					<span class="badge">INFO</span> Giới thiệu
+				</button>
+				<button type="button" class="tab-btn" data-tab="qll"
+				  data-title="QLL — Quản lý Layout &amp; Danh mục"
+				  data-desc="Quản lý khung tên tập trung &amp; xuất bảng danh mục bản vẽ tự động"
+				  data-env="AutoCAD 2018–2027 · Bộ tiện ích tự động hóa · DinhQuyet Tool">
+					<span class="badge">QLL</span> Quản lý Layout &amp; Danh mục
+				</button>
+				<button type="button" class="tab-btn" data-tab="inl"
+				  data-title="INL — In nhanh Layout gộp PDF"
+				  data-desc="Xuất gộp toàn bộ hồ sơ bản vẽ thành 1 tệp PDF gọn đẹp chỉ trong một thao tác"
+				  data-env="AutoCAD 2018–2027 · Bộ tiện ích tự động hóa · DinhQuyet Tool">
+					<span class="badge">INL</span> In nhanh Layout (Gộp PDF)
+				</button>
+				<button type="button" class="tab-btn" data-tab="ltb"
+				  data-title="LTB — Sửa chữ hàng loạt trên Layout"
+				  data-desc="Chỉnh sửa nhanh 1 vị trí chữ trên toàn bộ Layout &amp; đánh số tăng dần mượt mà"
+				  data-env="AutoCAD 2018–2027 · Bộ tiện ích tự động hóa · DinhQuyet Tool">
+					<span class="badge">LTB</span> Sửa chữ trên Layout
+				</button>
+				<button type="button" class="tab-btn" data-tab="dtl"
+				  data-title="DTL — Đổi tên Layout hàng loạt"
+				  data-desc="Quản lý, đánh số &amp; chuẩn hóa tên toàn bộ tab Layout trên một bảng duy nhất"
+				  data-env="AutoCAD 2018–2027 · Bộ tiện ích tự động hóa · DinhQuyet Tool">
+					<span class="badge">DTL</span> Đổi tên Layout
+				</button>
+			</nav>
+
+			<main>
+				<!-- ==================== TAB 0: GIỚI THIỆU ==================== -->
+				<section id="panel-info" class="tab-panel active">
+					<h2>Giới thiệu tác giả</h2>
+					<div class="author-card">
+						<div class="author-photo-wrap">
+							<img class="author-photo" src="DQuyetLogo256.png" alt="DQuyetLogo256"
+								 onerror="this.onerror=null;this.src='avatar.jpg';this.style.display='block';" />
+						</div>
+						<div class="author-info">
+							<p class="author-sub">
+								Tác giả &amp; nhà phát triển bộ tiện ích tự động hóa bản vẽ AutoCAD (<b>QLL</b>, <b>INL</b>, <b>LTB</b> &amp; <b>DTL</b>).
+							</p>
+
+							<div class="profile-box">
+								<div class="profile-row">
+									<span class="profile-key">NAME</span>
+									<span class="profile-val">NGUỴ ĐÌNH QUYẾT</span>
+								</div>
+								<div class="profile-row">
+									<span class="profile-key">PHONE</span>
+									<span class="profile-val">
+										<a href="tel:0382953457">0382953457</a>
+									</span>
+								</div>
+								<div class="profile-row">
+									<span class="profile-key">EMAIL</span>
+									<span class="profile-val">
+										<a href="mailto:dinhquyet9303@gmail.com">dinhquyet9303@gmail.com</a>
+									</span>
+								</div>
+								<div class="profile-row">
+									<span class="profile-key">FACEBOOK</span>
+									<span class="profile-val">
+										<a href="https://facebook.com/dinhquyet9303" target="_blank" rel="noopener">facebook.com/dinhquyet9303</a>
+									</span>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<h2>Tổng quan bộ công cụ</h2>
+					<table>
+						<tr>
+							<th>Lệnh</th>
+							<th>Công dụng chính</th>
+						</tr>
+						<tr>
+							<td class="ma">QLL</td>
+							<td>Quản lý tập trung toàn bộ khung tên trên các Layout, đồng bộ thông tin bản vẽ và xuất bảng danh mục tự động tại Model.</td>
+						</tr>
+						<tr>
+							<td class="ma">INL</td>
+							<td>Quét đồng loạt nhiều loại khung tên trên toàn bộ Layout và xuất gộp thành một tệp PDF gọn đẹp chỉ với một lần bấm.</td>
+						</tr>
+						<tr>
+							<td class="ma">LTB</td>
+							<td>Chỉnh sửa, căn chỉnh và đánh số tăng dần một vị trí chữ trên toàn bộ Layout mà không cần mở từng tab.</td>
+						</tr>
+						<tr>
+							<td class="ma">DTL</td>
+							<td>Đổi tên, đánh số và kiểm tra lỗi hàng loạt tab Layout ngay trên một giao diện duy nhất.</td>
+						</tr>
+						<tr>
+							<td class="ma">MORE...</td>
+							<td>Đang tiếp tục phát triển và cập nhật thêm các tiện ích mới trong các phiên bản tiếp theo.</td>
+						</tr>
+					</table>
+
+					<div class="meo">
+						<b>Nhận công cụ &amp; tài liệu hướng dẫn:</b> Bản cài đặt cùng tài liệu hướng dẫn sử dụng chi tiết từng bước được gửi riêng khi liên hệ trực tiếp tác giả qua số điện thoại, email hoặc Facebook ở trên.
+					</div>
+				</section>
+
+				<!-- ==================== TAB 1: QLL ==================== -->
+				<section id="panel-qll" class="tab-panel">
+					<h2>QLL giúp gì cho bạn?</h2>
+					<p>
+						Thay vì mở từng tab Layout để dò số hiệu, đối chiếu tên bản vẽ rồi gõ tay ra bảng mục lục, <span class="lenh">QLL</span> gom toàn bộ thông tin khung tên về một bảng quản lý trực quan — giúp bạn rà soát, đồng bộ và xuất bảng danh mục hoàn chỉnh ngay trên AutoCAD chỉ trong vài giây.
+					</p>
+
+					<h2>Điểm nổi bật</h2>
+					<ul>
+						<li>Tổng hợp toàn bộ khung tên trên mọi tab Layout, hỗ trợ mượt ngay cả khi một Layout chứa nhiều bản vẽ.</li>
+						<li>Nhận diện nhanh khổ giấy từ A0 đến A4 và tự làm gọn nội dung chữ trước khi lập danh mục.</li>
+						<li>Chỉnh sửa tập trung Số bản vẽ, Tên bản vẽ, tên tab Layout và kiểm tra trực quan từng tờ ngay trong quá trình rà soát.</li>
+						<li>Sắp xếp thứ tự linh hoạt và cập nhật ngược lại vào khung tên bản vẽ chỉ với một thao tác.</li>
+						<li>Xuất bảng danh mục bản vẽ gọn đẹp ngay tại Model, tùy biến linh hoạt kiểu chữ và kích thước theo chuẩn hồ sơ.</li>
+					</ul>
+
+					<div class="meo">
+						<b>Phù hợp khi nào?</b> Khi bạn cần lập hoặc cập nhật danh mục cho hồ sơ hàng chục đến hàng trăm bản vẽ, hạn chế tối đa sai lệch giữa tên tab, khung tên và bảng mục lục.
+					</div>
+
+					<div class="cta-box">
+						<p>Quan tâm đến công cụ <b>QLL</b>? Liên hệ tác giả để nhận bản đầy đủ kèm tài liệu hướng dẫn sử dụng chi tiết.</p>
+						<a class="cta-btn" href="https://facebook.com/dinhquyet9303" target="_blank" rel="noopener">Liên hệ nhận tool</a>
+					</div>
+				</section>
+
+				<!-- ==================== TAB 2: INL ==================== -->
+				<section id="panel-inl" class="tab-panel">
+					<h2>INL giúp gì cho bạn?</h2>
+					<p>
+						<span class="lenh">INL</span> loại bỏ thao tác thiết lập và in từng tờ thủ công. Bạn chỉ cần chọn loại khung tên cần in, công cụ sẽ tự quét toàn bộ hồ sơ và xuất gộp thành <b>một tệp PDF duy nhất</b> cân đối, sắc nét và đúng thứ tự.
+					</p>
+
+					<h2>Điểm nổi bật</h2>
+					<ul>
+						<li>Hỗ trợ quét cùng lúc nhiều loại khung tên khác nhau (bìa, mặt bằng, sơ đồ…) và nhiều khung đặt chung trên một Layout.</li>
+						<li>Căn chỉnh sát viền khung in, đảm bảo bản vẽ luôn vừa vặn và cân giữa trang giấy.</li>
+						<li>Nhận diện chuẩn khổ giấy (A0–A4) và chiều xoay ngang/dọc riêng cho từng tờ trong hồ sơ nhiều khổ lẫn nhau.</li>
+						<li>Chủ động chọn lọc từng tờ cần in, tùy chỉnh nét in và xuất gộp PDF có sẵn mục lục theo từng Layout.</li>
+						<li>Khởi chạy linh hoạt từ cả Model lẫn Layout, tốc độ xuất nhanh và ổn định.</li>
+					</ul>
+
+					<div class="meo">
+						<b>Phù hợp khi nào?</b> Khi bạn cần xuất gấp trọn bộ hồ sơ PDF để trình duyệt, gửi đối tác hoặc lưu trữ mà không tốn thời gian in rời từng tờ rồi ghép thủ công.
+					</div>
+
+					<div class="cta-box">
+						<p>Quan tâm đến công cụ <b>INL</b>? Liên hệ tác giả để nhận bản đầy đủ kèm tài liệu hướng dẫn sử dụng chi tiết.</p>
+						<a class="cta-btn" href="https://facebook.com/dinhquyet9303" target="_blank" rel="noopener">Liên hệ nhận tool</a>
+					</div>
+				</section>
+
+				<!-- ==================== TAB 3: LTB ==================== -->
+				<section id="panel-ltb" class="tab-panel">
+					<h2>LTB giúp gì cho bạn?</h2>
+					<p>
+						<span class="lenh">LTB</span> giúp bạn cập nhật nhanh <b>một vị trí chữ</b> (số hiệu bản vẽ, tên hạng mục, ghi chú khung tên…) trên toàn bộ các tab Layout ngay trong một bảng duy nhất mà không cần chuyển từng tab để sửa lặp lại.
+					</p>
+
+					<h2>Điểm nổi bật</h2>
+					<ul>
+						<li>Quét chính xác cùng một vị trí chữ trên toàn bộ Layout mà không phải mở từng tab thủ công.</li>
+						<li>Hỗ trợ sửa trực tiếp từng dòng, điền nhanh cho các tờ còn trống hoặc đồng bộ nội dung cho cả bộ hồ sơ.</li>
+						<li>Đánh số tự tăng linh hoạt ở bất kỳ cụm số nào (đầu, giữa hoặc cuối mã hiệu), tự giữ nguyên định dạng số 0 đứng đầu.</li>
+						<li>Căn lề nhanh (trái, giữa, phải) cho từng tờ hoặc đồng loạt cả danh sách, giữ định dạng chữ luôn gọn gàng.</li>
+						<li>Thao tác phản hồi tức thì, chạy ổn định trên Windows 11 và hoàn tác gọn gàng khi cần.</li>
+					</ul>
+
+					<div class="meo">
+						<b>Phù hợp khi nào?</b> Khi bạn cần đánh lại số bản vẽ, thay mã hạng mục hoặc cập nhật các dòng chữ lặp lại trên hàng chục đến hàng trăm tờ Layout.
+					</div>
+
+					<div class="cta-box">
+						<p>Quan tâm đến công cụ <b>LTB</b>? Liên hệ tác giả để nhận bản đầy đủ kèm tài liệu hướng dẫn sử dụng chi tiết.</p>
+						<a class="cta-btn" href="https://facebook.com/dinhquyet9303" target="_blank" rel="noopener">Liên hệ nhận tool</a>
+					</div>
+				</section>
+
+				<!-- ==================== TAB 4: DTL ==================== -->
+				<section id="panel-dtl" class="tab-panel">
+					<h2>DTL giúp gì cho bạn?</h2>
+					<p>
+						<span class="lenh">DTL</span> thay thế hoàn toàn việc bấm chuột phải đổi tên từng tab Layout. Toàn bộ tab được liệt kê gọn gàng trên một giao diện duy nhất để bạn đánh số, chuẩn hóa và kiểm tra lỗi tức thì trước khi áp dụng.
+					</p>
+
+					<h2>Điểm nổi bật</h2>
+					<ul>
+						<li>Liệt kê đầy đủ tab Layout theo đúng thứ tự, khởi chạy thuận tiện từ cả Model lẫn Layout.</li>
+						<li>Đánh số tự tăng nhanh chóng tại vị trí số tùy chọn và tự động điền liền mạch xuống cuối danh sách chỉ với một cú bấm.</li>
+						<li>Hỗ trợ tìm và thay thế hàng loạt, chuyển đổi nhanh chữ HOA / chữ thường và khôi phục lại tên gốc bất cứ lúc nào.</li>
+						<li>Cảnh báo trực tiếp tên trống, trùng tên hoặc ký tự không hợp lệ, đi kèm tính năng làm sạch tên nhanh.</li>
+						<li>Đổi tên an toàn cả khi hoán đổi tên giữa các tab hoặc dịch chuyển dãy số liền kề, kèm hoàn tác gọn gàng.</li>
+					</ul>
+
+					<div class="meo">
+						<b>Phù hợp khi nào?</b> Khi hồ sơ cần đồng bộ tên tab theo mã bản vẽ, thay tiền tố hàng loạt hoặc sắp xếp lại dãy số tab trước khi in và bàn giao.
+					</div>
+
+					<div class="cta-box">
+						<p>Quan tâm đến công cụ <b>DTL</b>? Liên hệ tác giả để nhận bản đầy đủ kèm tài liệu hướng dẫn sử dụng chi tiết.</p>
+						<a class="cta-btn" href="https://facebook.com/dinhquyet9303" target="_blank" rel="noopener">Liên hệ nhận tool</a>
+					</div>
+				</section>
+			</main>
+
+			<footer>
+				© Bản quyền Tool thuộc về Djkuro Tool<br />
+				© Copyright by Djkuro Tool &#9758; Do not Reup
+			</footer>
+		</div>
+
+		<script>
+			/*<![CDATA[*/
+(function () {
+    var btns = document.querySelectorAll('.tab-btn');
+    var panels = document.querySelectorAll('.tab-panel');
+    var hdrTitle = document.getElementById('hdr-title');
+    var hdrDesc = document.getElementById('hdr-desc');
+    var hdrEnv = document.getElementById('hdr-env');
+    var defaultTitle = document.title;
+    var validTabs = ['info', 'qll', 'inl', 'ltb', 'dtl'];
+
+    function activateTab(tabId, updateHash) {
+      if (validTabs.indexOf(tabId) === -1) {
+        tabId = 'info';
+      }
+      btns.forEach(function (b) {
+        var isMatch = b.getAttribute('data-tab') === tabId;
+        b.classList.toggle('active', isMatch);
+        if (isMatch) {
+          var t = b.getAttribute('data-title');
+          hdrTitle.textContent = t;
+          hdrDesc.textContent = b.getAttribute('data-desc');
+          hdrEnv.textContent = b.getAttribute('data-env');
+          document.title = (tabId === 'info') ? defaultTitle : (t + ' | Djkuro Tool');
+        }
+      });
+      panels.forEach(function (p) {
+        p.classList.toggle('active', p.id === 'panel-' + tabId);
+      });
+      if (updateHash && history.replaceState) {
+        try {
+          history.replaceState(null, '', '#' + tabId);
+        } catch (e) {}
+      }
+    }
+
+    btns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        activateTab(btn.getAttribute('data-tab'), true);
+      });
+    });
+
+    function syncFromHash() {
+      var hash = window.location.hash.replace('#', '').toLowerCase();
+      activateTab(validTabs.indexOf(hash) !== -1 ? hash : 'info', false);
+    }
+
+    window.addEventListener('hashchange', syncFromHash);
+    syncFromHash();
+  })();
+/*]]>*/
+		</script>
+	</body>
+</html>
